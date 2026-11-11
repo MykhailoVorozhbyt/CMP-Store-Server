@@ -13,6 +13,7 @@ import com.store.core.resources.common_error_calculating
 import com.store.core.resources.common_error_no_internet
 import com.store.core.resources.common_error_sign_out
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import com.store.core.presentation.navigation.Screen
 import com.store.core.domain.onError
 import com.store.core.domain.onNoInternet
@@ -20,6 +21,7 @@ import com.store.core.domain.onSuccess
 import org.jetbrains.compose.resources.getString
 
 class HomeGraphViewModel(
+    welcomeMessage: String?,
     initializer: HomeGraphInitializer,
     private val signOutUseCase: SignOutUseCase,
     dispatchers: AppDispatchers
@@ -36,6 +38,14 @@ class HomeGraphViewModel(
 
     init {
         initializer.initialize(this)
+        welcomeMessage?.let(::showOnceUiSubscribes)
+    }
+
+    private fun showOnceUiSubscribes(message: String) {
+        launch {
+            _uiEvents.subscriptionCount.first { it > 0 }
+            showSuccess(message)
+        }
     }
 
     private fun handleSignOutClicked() {

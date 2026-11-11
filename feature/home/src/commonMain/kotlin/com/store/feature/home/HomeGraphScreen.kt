@@ -17,7 +17,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -41,7 +40,6 @@ import com.store.core.navigation.toEntries
 import com.store.core.presentation.navigation.Screen
 import com.store.core.presentation.theme.PreviewTheme
 import com.store.core.presentation.theme.StoreTheme
-import com.store.core.presentation.ui.base.MessageEventData
 import com.store.core.presentation.ui.base.UiEvent
 import com.store.core.presentation.ui.base.collectEventsWithDefaultProcessing
 import com.store.core.presentation.ui.components.StoreSnackbar
@@ -59,12 +57,13 @@ import com.store.feature.home.utils.isOpened
 import com.store.feature.home.view_data.CustomerViewData
 import com.store.feature.home.view_data.HomeGraphViewAction
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeGraphScreen(
-    viewModel: HomeGraphViewModel = koinViewModel(),
     welcomeMessage: String? = null,
+    viewModel: HomeGraphViewModel = koinViewModel { parametersOf(welcomeMessage) },
 ) {
     val navigationState = rememberNavigationState(
         startKey = Screen.ProductsOverview,
@@ -93,10 +92,6 @@ fun HomeGraphScreen(
                 event -> defaultProcess(event)
             }
         })
-
-    LaunchedEffect(welcomeMessage) {
-        welcomeMessage?.let { snackBarState.show(MessageEventData.success(it)) }
-    }
 
     // Stable lambdas
     val onDrawerToggle: () -> Unit = remember(rootNavigator) {
